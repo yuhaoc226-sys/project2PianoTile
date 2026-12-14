@@ -55,6 +55,8 @@ import kotlinx.coroutines.time.delay
 import java.util.Timer
 import kotlin.concurrent.timer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,8 +81,8 @@ fun rollingScreenHorizontal(){
 
 @Composable
 fun rollingScreen(){
-    var millisLeft by remember { mutableStateOf(10000L) }
-    var second by remember { mutableStateOf(0) }
+    var millisLeft by remember { mutableLongStateOf(10000L) }
+    var second by remember { mutableIntStateOf(0) }
     LaunchedEffect(key1 = true) {
         while (millisLeft > 0L) {
             delay(1L)
@@ -92,45 +94,35 @@ fun rollingScreen(){
         }
     }
     Row() {
-        Column(verticalArrangement = Arrangement.Top) {
-            Spacer(
-                modifier = Modifier.background(Color.Red).height(second.dp).width(100.dp)
-            )
-            Surface(onClick = {
+        createColumn(second)
+        createColumnDivider()
+        createColumn(second)
+        createColumnDivider()
+        createColumn(second)
+        createColumnDivider()
+        createColumn(second)
+    }
+}
 
-            }) {
-                Box(modifier = Modifier.background(Color.Cyan))
-            }
-        }
-        Column(verticalArrangement = Arrangement.Top) {
-            Spacer(
-                modifier = Modifier.background(Color.Yellow).height(second.dp).width(100.dp)
-            )
-            Surface(onClick = {
+@Composable
+fun createColumn(second: Int) {
+    Column(verticalArrangement = Arrangement.Top) {
+        Spacer(
+            modifier = Modifier.height(second.dp).width(100.dp)
+        )
+        Surface(onClick = {
 
-            }) {
-                Box(modifier = Modifier.background(Color.Cyan))
-            }
+        }) {
+            Box(modifier = Modifier.background(Color.Black).height(100.dp).width(100.dp))
         }
-        Column(verticalArrangement = Arrangement.Top) {
-            Spacer(
-                modifier = Modifier.background(Color.Green).height(second.dp).width(100.dp)
-            )
-            Surface(onClick = {
+    }
+}
 
-            }) {
-                Box(modifier = Modifier.background(Color.Cyan))
-            }
-        }
-        Column(verticalArrangement = Arrangement.Top) {
-            Spacer(
-                modifier = Modifier.background(Color.Cyan).height(second.dp).width(100.dp)
-            )
-            Surface(onClick = {
-                onPress_algorithm()
-            }) {
-                Box(modifier = Modifier.background(Color.Black).height(100.dp).width(100.dp))
-            }
-        }
+@Composable
+fun createColumnDivider() {
+    Column {
+        Spacer(
+            modifier = Modifier.background(Color.Black).width(4.dp).height(1000.dp)
+        )
     }
 }
