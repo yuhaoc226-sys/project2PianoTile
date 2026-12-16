@@ -55,8 +55,13 @@ import kotlinx.coroutines.time.delay
 import java.util.Timer
 import kotlin.concurrent.timer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.setValue
+import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,39 +86,91 @@ fun rollingScreenHorizontal(){
 
 @Composable
 fun rollingScreen(){
+    val bpm =138f
+    val tileHieghtDp = 120f;
+    val mPerBeat = 60000f / bpm //minute to millisec
+    val tileSpeed =tileHieghtDp/mPerBeat
+
+    var score by remember { mutableIntStateOf(0) }
+    var topSpacerHeight by remember { mutableFloatStateOf(0f) }
+
     var millisLeft by remember { mutableLongStateOf(10000L) }
     var second by remember { mutableIntStateOf(0) }
+
+    val activeColumns = remember {
+        mutableStateListOf(
+            Random.nextInt(4),
+            Random.nextInt(4),
+            Random.nextInt(4),
+            Random.nextInt(4),
+            Random.nextInt(4)
+        )
+    }
+    val clickedRows = remember {
+        mutableStateListOf(false, false, false, false, false)
+    }
+
     LaunchedEffect(key1 = true) {
-        while (millisLeft > 0L) {
-            delay(1L)
-            millisLeft += 1L
-            second++;
-            if (second > 1000){
-                second = 0;
+        while (true) {
+            delay(16L) // ~60fps tick
+            topSpacerHeight += tileSpeed * 16f
+            if (topSpacerHeight >= tileHieghtDp) {
+                topSpacerHeight -= tileHieghtDp
+                for (i in 4 downTo 1) {
+                    activeColumns[i] = activeColumns[i - 1]
+                    clickedRows[i] = clickedRows[i - 1]
+                }
+                activeColumns[0] = Random.nextInt(4)
+                clickedRows[0] = false
             }
         }
     }
-    Row() {
-        createColumn(second)
-        createColumnDivider()
-        createColumn(second)
-        createColumnDivider()
-        createColumn(second)
-        createColumnDivider()
-        createColumn(second)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Row() {
+            createColumn(0, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+                clickedRows[row] = true
+                score++
+            }
+            createColumnDivider()
+            createColumn(1, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+                clickedRows[row] = true
+                score++
+            }
+            createColumnDivider()
+            createColumn(2, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+                clickedRows[row] = true
+                score++
+            }
+            createColumnDivider()
+            createColumn(3, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+                clickedRows[row] = true
+                score++
+            }
+        }
+
     }
 }
 
 @Composable
-fun createColumn(second: Int) {
+fun createColumn(
+    columnIndex: Int,
+    topSpacer: Float, tileHieghtDp: Float, activeColumns: List<Int>, clickedRows: List<Boolean>, onTileClick: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.Top) {
-        Spacer(
-            modifier = Modifier.height(second.dp).width(100.dp)
-        )
-        Surface(onClick = {
-
-        }) {
-            Box(modifier = Modifier.background(Color.Black).height(100.dp).width(100.dp))
+        for (row in 0 until 5) {
+            val spacerHeight = if (row == 0) topSpacer else 2f
+            Spacer(
+                modifier = Modifier.height(topSpacer.dp).width(100.dp)
+            )
+            val isClickableTile = (activeColumns[row] == columnIndex) && !clickedRows[row]
+            if (isClickableTile) {
+                Surface(onClick = { row }) {
+                    Box(modifier = Modifier.background(Color.Black).height(100.dp).width(100.dp))
+                }
+            }else{
+                val bgColor = if (activeColumns[row] == columnIndex) Color.LightGray else Color.Transparent
+                Box(
+                    modifier = Modifier.background(bgColor).height(tileHieghtDp.dp).width(100.dp))
+            }
         }
     }
 }
