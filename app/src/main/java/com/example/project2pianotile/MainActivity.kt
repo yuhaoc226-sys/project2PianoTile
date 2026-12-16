@@ -63,6 +63,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.blur
 import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
@@ -160,20 +161,43 @@ fun createColumn(
     onTileClick: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.Top,
         modifier = Modifier.statusBarsPadding()) {
-        for (row in 0 until 5) {
-            val spacerHeight = if (row == 0) topSpacer else 2f
-            Spacer(
-                modifier = Modifier.height(topSpacer.dp).width(100.dp)
-            )
-            val isClickableTile = (activeColumns[row] == columnIndex) && !clickedRows[row]
-            if (isClickableTile) {
-                Surface(onClick = { row }) {
-                    Box(modifier = Modifier.background(Color.Black).height(100.dp).width(100.dp))
+        Box() {
+            Column {
+                Spacer(modifier = Modifier.height(575.dp))
+                Box {
+                    Column {
+                        Box(
+                            modifier = Modifier.height(175.dp).width(100.dp).clickable(onClick = updateScore))
+                    }
+                    Column {
+                        Spacer(modifier = Modifier.height(50.dp))
+                        Box(
+                            modifier = Modifier.height(150.dp).width(100.dp).clickable(onClick = updateScore))
+                    }
+                    Column {
+                        Spacer(modifier = Modifier.height(75.dp))
+                        Box(
+                            modifier = Modifier.height(100.dp).width(100.dp).clickable(onClick = updateScore))
+                    }
                 }
-            }else{
-                val bgColor = if (activeColumns[row] == columnIndex) Color.LightGray else Color.Transparent
-                Box(
-                    modifier = Modifier.background(bgColor).height(tileHeightDp.dp).width(100.dp).clickable(onClick = updateScore))
+            }
+            Column {
+                for (row in 0 until 5) {
+                    val spacerHeight = if (row == 0) topSpacer else 2f
+                    Spacer(
+                        modifier = Modifier.height(topSpacer.dp).width(100.dp)
+                    )
+                    val isClickableTile = (activeColumns[row] == columnIndex) && !clickedRows[row]
+                    if (isClickableTile) {
+                        Surface(onClick = { row }) {
+                            Box(modifier = Modifier.background(Color.Black).height(100.dp).width(100.dp))
+                        }
+                    } else {
+                        val bgColor = if (activeColumns[row] == columnIndex) Color.LightGray else Color.Transparent
+                        Box(
+                            modifier = Modifier.background(bgColor).height(tileHeightDp.dp).width(100.dp))
+                    }
+                }
             }
         }
     }
