@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
@@ -40,7 +42,6 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
@@ -61,6 +62,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
@@ -86,10 +88,10 @@ fun rollingScreenHorizontal(){
 
 @Composable
 fun rollingScreen(){
-    val bpm =138f
-    val tileHieghtDp = 120f;
+    val bpm = 138f
+    val tileHeightDp = 120f;
     val mPerBeat = 60000f / bpm //minute to millisec
-    val tileSpeed =tileHieghtDp/mPerBeat
+    val tileSpeed = tileHeightDp/mPerBeat
 
     var score by remember { mutableIntStateOf(0) }
     var topSpacerHeight by remember { mutableFloatStateOf(0f) }
@@ -114,8 +116,8 @@ fun rollingScreen(){
         while (true) {
             delay(16L) // ~60fps tick
             topSpacerHeight += tileSpeed * 16f
-            if (topSpacerHeight >= tileHieghtDp) {
-                topSpacerHeight -= tileHieghtDp
+            if (topSpacerHeight >= tileHeightDp) {
+                topSpacerHeight -= tileHeightDp
                 for (i in 4 downTo 1) {
                     activeColumns[i] = activeColumns[i - 1]
                     clickedRows[i] = clickedRows[i - 1]
@@ -127,25 +129,21 @@ fun rollingScreen(){
     }
     Box(modifier = Modifier.fillMaxSize()) {
         Row() {
-            createColumn(0, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+            createColumn(0, topSpacerHeight, tileHeightDp, activeColumns, clickedRows, {score++},  { row ->
                 clickedRows[row] = true
-                score++
-            }
+            })
             createColumnDivider()
-            createColumn(1, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+            createColumn(1, topSpacerHeight, tileHeightDp, activeColumns, clickedRows, {score++},  { row ->
                 clickedRows[row] = true
-                score++
-            }
+            })
             createColumnDivider()
-            createColumn(2, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+            createColumn(2, topSpacerHeight, tileHeightDp, activeColumns, clickedRows, {score++},  { row ->
                 clickedRows[row] = true
-                score++
-            }
+            })
             createColumnDivider()
-            createColumn(3, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+            createColumn(3, topSpacerHeight, tileHeightDp, activeColumns, clickedRows, {score++},  { row ->
                 clickedRows[row] = true
-                score++
-            }
+            })
         }
 
     }
@@ -154,8 +152,14 @@ fun rollingScreen(){
 @Composable
 fun createColumn(
     columnIndex: Int,
-    topSpacer: Float, tileHieghtDp: Float, activeColumns: List<Int>, clickedRows: List<Boolean>, onTileClick: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.Top) {
+    topSpacer: Float,
+    tileHeightDp: Float,
+    activeColumns: List<Int>,
+    clickedRows: List<Boolean>,
+    updateScore: () -> Unit,
+    onTileClick: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.Top,
+        modifier = Modifier.statusBarsPadding()) {
         for (row in 0 until 5) {
             val spacerHeight = if (row == 0) topSpacer else 2f
             Spacer(
@@ -169,7 +173,7 @@ fun createColumn(
             }else{
                 val bgColor = if (activeColumns[row] == columnIndex) Color.LightGray else Color.Transparent
                 Box(
-                    modifier = Modifier.background(bgColor).height(tileHieghtDp.dp).width(100.dp))
+                    modifier = Modifier.background(bgColor).height(tileHeightDp.dp).width(100.dp).clickable(onClick = updateScore))
             }
         }
     }
@@ -177,9 +181,9 @@ fun createColumn(
 
 @Composable
 fun createColumnDivider() {
-    Column {
+    Column(modifier = Modifier.statusBarsPadding()) {
         Spacer(
-            modifier = Modifier.background(Color.Black).width(4.dp).height(1000.dp)
+            modifier = Modifier.background(Color.Black).width(4.dp).height(750.dp)
         )
     }
 }
