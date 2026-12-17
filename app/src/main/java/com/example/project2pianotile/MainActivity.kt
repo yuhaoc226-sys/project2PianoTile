@@ -138,14 +138,11 @@ fun rollingScreen() {
     val context = LocalContext.current
     val bpm = 138f
     val tileHieghtDp = 120f
-    val mPerBeat = 60000f / bpm // minute to millisec
+    val mPerBeat = 60000f / bpm
     val tileSpeed = tileHieghtDp / mPerBeat
 
     var score by remember { mutableIntStateOf(0) }
     var topSpacerHeight by remember { mutableFloatStateOf(0f) }
-
-    var millisLeft by remember { mutableLongStateOf(10000L) }
-    var second by remember { mutableIntStateOf(0) }
 
     DisposableEffect(Unit) {
         val mediaPlayer = MediaPlayer.create(context, R.raw.rick_roll)
@@ -160,11 +157,9 @@ fun rollingScreen() {
         }
     }
 
-    val rowCount = 5
-    val maxPerRowSpacer = tileHieghtDp / rowCount
-
     val activeColumns = remember {
         mutableStateListOf(
+            Random.nextInt(4),
             Random.nextInt(4),
             Random.nextInt(4),
             Random.nextInt(4),
@@ -173,16 +168,16 @@ fun rollingScreen() {
         )
     }
     val clickedRows = remember {
-        mutableStateListOf(false, false, false, false, false)
+        mutableStateListOf(false, false, false, false, false, false)
     }
 
     LaunchedEffect(key1 = true) {
         while (true) {
             delay(16L) // ~60fps tick
-            topSpacerHeight += (tileSpeed * 16f) / rowCount
-            if (topSpacerHeight >= maxPerRowSpacer) {
-                topSpacerHeight -= maxPerRowSpacer
-                for (i in 4 downTo 1) {
+            topSpacerHeight += tileSpeed * 16f //removed / rowCount
+            if (topSpacerHeight >= tileHieghtDp) {
+                topSpacerHeight -= tileHieghtDp
+                for (i in 5 downTo 1) {
                     activeColumns[i] = activeColumns[i - 1]
                     clickedRows[i] = clickedRows[i - 1]
                 }
@@ -220,18 +215,22 @@ fun rollingScreen() {
 @Composable
 fun createColumn(
     columnIndex: Int,
-    topSpacer: Float, tileHieghtDp: Float,
+    topSpacer: Float,
+    tileHieghtDp: Float,
     activeColumns: List<Int>,
     clickedRows: List<Boolean>,
-    onTileClick: (Int) -> Unit) {
-    Spacer(
-        modifier = Modifier.height(topSpacer.dp).width(100.dp)
-    )
-    Column(verticalArrangement = Arrangement.Top) {
-        val itemHeight = (tileHieghtDp - 2f).dp
-        for (row in 0 until 5) {
+    onTileClick: (Int) -> Unit
+) {
+    val gap = 2f
+    val itemHeight = (tileHieghtDp - gap).dp
 
-            val spacerHeight = if (row == 0) topSpacer else 2f
+    Column(verticalArrangement = Arrangement.Top) {
+        Spacer(
+            modifier = Modifier
+                .height(topSpacer.dp)
+                .width(100.dp)
+        )
+        for (row in activeColumns.indices) {
             val isClickableTile = (activeColumns[row] == columnIndex) && !clickedRows[row]
             if (isClickableTile) {
                 Surface(
@@ -241,14 +240,24 @@ fun createColumn(
                         .height(itemHeight)
                         .width(100.dp)
                 ) {}
-            }else{
+            } else {
                 val bgColor = if (activeColumns[row] == columnIndex) Color.LightGray else Color.Transparent
                 Box(
-                    modifier = Modifier.background(bgColor).height(tileHieghtDp.dp).width(100.dp))
+                    modifier = Modifier
+                        .background(bgColor)
+                        .height(itemHeight)
+                        .width(100.dp)
+                )
             }
+            Spacer(
+                modifier = Modifier
+                    .height(gap.dp)
+                    .width(100.dp)
+            )
         }
     }
 }
+
 
 @Composable
 fun createColumnDivider() {
