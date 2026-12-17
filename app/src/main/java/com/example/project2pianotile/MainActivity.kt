@@ -163,19 +163,9 @@ fun createColumn(
         modifier = Modifier.statusBarsPadding()) {
         Box() {
             Column {
-                Spacer(modifier = Modifier.height(575.dp))
+                Spacer(modifier = Modifier.height(650.dp))
                 Box {
                     Column {
-                        Box(
-                            modifier = Modifier.height(175.dp).width(100.dp).clickable(onClick = updateScore))
-                    }
-                    Column {
-                        Spacer(modifier = Modifier.height(50.dp))
-                        Box(
-                            modifier = Modifier.height(150.dp).width(100.dp).clickable(onClick = updateScore))
-                    }
-                    Column {
-                        Spacer(modifier = Modifier.height(75.dp))
                         Box(
                             modifier = Modifier.height(100.dp).width(100.dp).clickable(onClick = updateScore))
                     }
