@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -198,27 +200,28 @@ fun rollingScreen(){
             }
         }
     }
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()
+        .statusBarsPadding()) {
         Row() {
-            createColumn(0, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+            createColumn(0, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows, {score++}, { row ->
                 clickedRows[row] = true
                 score++
-            }
+            })
             createColumnDivider()
-            createColumn(1, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+            createColumn(1, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows, {score++}, { row ->
                 clickedRows[row] = true
                 score++
-            }
+            })
             createColumnDivider()
-            createColumn(2, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+            createColumn(2, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows, {score++}, { row ->
                 clickedRows[row] = true
                 score++
-            }
+            })
             createColumnDivider()
-            createColumn(3, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
+            createColumn(3, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows, {score++}, { row ->
                 clickedRows[row] = true
                 score++
-            }
+            })
         }
 
     }
@@ -230,22 +233,34 @@ fun createColumn(
     topSpacer: Float, tileHieghtDp: Float,
     activeColumns: List<Int>,
     clickedRows: List<Boolean>,
+    updateScore: () -> Unit,
     onTileClick: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.Top) {
-        for (row in 0 until 5) {
-            val spacerHeight = if (row == 0) topSpacer else 2f
-            Spacer(
-                modifier = Modifier.height(topSpacer.dp).width(100.dp)
-            )
-            val isClickableTile = (activeColumns[row] == columnIndex) && !clickedRows[row]
-            if (isClickableTile) {
-                Surface(onClick = { row }) {
-                    Box(modifier = Modifier.background(Color.Black).height(100.dp).width(100.dp))
+    Box() {
+        Column(verticalArrangement = Arrangement.Top) {
+            for (row in 0 until 5) {
+                val spacerHeight = if (row == 0) topSpacer else 2f
+                Spacer(
+                    modifier = Modifier.height(topSpacer.dp).width(100.dp)
+                )
+                val isClickableTile = (activeColumns[row] == columnIndex) && !clickedRows[row]
+                if (isClickableTile) {
+                    Surface(onClick = { row }) {
+                        Box(modifier = Modifier.background(Color.Black).height(100.dp).width(100.dp))
+                    }
+                }else{
+                    val bgColor = if (activeColumns[row] == columnIndex) Color.LightGray else Color.Transparent
+                    Box(
+                        modifier = Modifier.background(bgColor).height(tileHieghtDp.dp).width(100.dp))
                 }
-            }else{
-                val bgColor = if (activeColumns[row] == columnIndex) Color.LightGray else Color.Transparent
-                Box(
-                    modifier = Modifier.background(bgColor).height(tileHieghtDp.dp).width(100.dp))
+            }
+        }
+        Column {
+            Spacer(modifier = Modifier.height(650.dp))
+            Box {
+                Column {
+                    Box(
+                        modifier = Modifier.height(100.dp).width(100.dp).clickable(onClick = updateScore))
+                }
             }
         }
     }
@@ -255,7 +270,7 @@ fun createColumn(
 fun createColumnDivider() {
     Column {
         Spacer(
-            modifier = Modifier.background(Color.Black).width(4.dp).height(1000.dp)
+            modifier = Modifier.background(Color.Black).width(4.dp).height(750.dp)
         )
     }
 }

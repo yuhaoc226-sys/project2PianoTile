@@ -8,7 +8,10 @@ class SongListViewModel : ViewModel() {
         SongInfo("badApple", 138f)
     )
 
-    fun getTasks(): List<SongInfo> = _songList
+    val song: List<SongInfo>
+        get() = _songList.toList()
+
+    fun getTasks(): List<SongInfo> = song
 }
 
 class SongInfo(
