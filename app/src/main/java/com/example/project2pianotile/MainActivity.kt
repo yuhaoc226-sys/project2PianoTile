@@ -95,6 +95,7 @@ fun BeginningPage(
     ) {
         Row(modifier = Modifier.fillMaxWidth()) { }
 
+
         Image(
             painter = painterResource(id = R.drawable.disc),
             contentDescription = "Disc image",
