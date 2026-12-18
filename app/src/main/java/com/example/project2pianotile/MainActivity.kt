@@ -1,5 +1,6 @@
 package com.example.project2pianotile
 
+
 import android.media.MediaPlayer
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -51,6 +52,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,15 +72,20 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
 @Composable
 fun onPress_algorithm() {
 
+
 }
+
 
 @Composable
 fun rollingScreenHorizontal() {
 
+
 }
+
 
 @Composable
 fun BeginningPage(
@@ -88,6 +95,8 @@ fun BeginningPage(
     val snackHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var listStyle by rememberSaveable { mutableStateOf(true) }
+    var score by rememberSaveable { mutableIntStateOf(0)}
+
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -96,11 +105,14 @@ fun BeginningPage(
         Row(modifier = Modifier.fillMaxWidth()) { }
 
 
+
+
         Image(
             painter = painterResource(id = R.drawable.disc),
             contentDescription = "Disc image",
             modifier = Modifier.size(150.dp)
         )
+
 
         LazyColumn(
             modifier = Modifier
@@ -117,13 +129,12 @@ fun BeginningPage(
                         .fillMaxWidth()
                         .combinedClickable(
                             onClick = { onSongClick(currentSong.songName) }
-                        )
+                        ),
+                    score
                 )
             }
         }
-
         Spacer(modifier = Modifier.height(20.dp))
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -133,21 +144,29 @@ fun BeginningPage(
     }
 }
 
+
 @Composable
 fun rollingScreen() {
     val context = LocalContext.current
     val bpm = 138f
     val tileHieghtDp = 120f
-    val mPerBeat = 60000f / bpm
+    val mPerBeat = 60000f / bpm // minute to millisec
     val tileSpeed = tileHieghtDp / mPerBeat
+
 
     var score by remember { mutableIntStateOf(0) }
     var topSpacerHeight by remember { mutableFloatStateOf(0f) }
+
+
+    var millisLeft by remember { mutableLongStateOf(10000L) }
+    var second by remember { mutableIntStateOf(0) }
+
 
     DisposableEffect(Unit) {
         val mediaPlayer = MediaPlayer.create(context, R.raw.rick_roll)
         mediaPlayer?.isLooping = true
         mediaPlayer?.start()
+
 
         onDispose {
             if (mediaPlayer?.isPlaying == true) {
@@ -157,9 +176,13 @@ fun rollingScreen() {
         }
     }
 
+
+    val rowCount = 5
+    val maxPerRowSpacer = tileHieghtDp / rowCount
+
+
     val activeColumns = remember {
         mutableStateListOf(
-            Random.nextInt(4),
             Random.nextInt(4),
             Random.nextInt(4),
             Random.nextInt(4),
@@ -168,16 +191,17 @@ fun rollingScreen() {
         )
     }
     val clickedRows = remember {
-        mutableStateListOf(false, false, false, false, false, false)
+        mutableStateListOf(false, false, false, false, false)
     }
+
 
     LaunchedEffect(key1 = true) {
         while (true) {
             delay(16L) // ~60fps tick
-            topSpacerHeight += tileSpeed * 16f //removed / rowCount
-            if (topSpacerHeight >= tileHieghtDp) {
-                topSpacerHeight -= tileHieghtDp
-                for (i in 5 downTo 1) {
+            topSpacerHeight += (tileSpeed * 16f) / rowCount
+            if (topSpacerHeight >= maxPerRowSpacer) {
+                topSpacerHeight -= maxPerRowSpacer
+                for (i in 4 downTo 1) {
                     activeColumns[i] = activeColumns[i - 1]
                     clickedRows[i] = clickedRows[i - 1]
                 }
@@ -186,6 +210,7 @@ fun rollingScreen() {
             }
         }
     }
+
 
     Box(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.offset(y = (-tileHieghtDp).dp)) {
@@ -212,25 +237,20 @@ fun rollingScreen() {
     }
 }
 
+
 @Composable
 fun createColumn(
     columnIndex: Int,
-    topSpacer: Float,
-    tileHieghtDp: Float,
+    topSpacer: Float, tileHieghtDp: Float,
     activeColumns: List<Int>,
     clickedRows: List<Boolean>,
-    onTileClick: (Int) -> Unit
-) {
-    val gap = 2f
-    val itemHeight = (tileHieghtDp - gap).dp
-
+    onTileClick: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.Top) {
-        Spacer(
-            modifier = Modifier
-                .height(topSpacer.dp)
-                .width(100.dp)
-        )
-        for (row in activeColumns.indices) {
+        val itemHeight = (tileHieghtDp - 2f).dp
+        for (row in 0 until 5) {
+
+
+            val spacerHeight = if (row == 0) topSpacer else 2f
             val isClickableTile = (activeColumns[row] == columnIndex) && !clickedRows[row]
             if (isClickableTile) {
                 Surface(
@@ -240,20 +260,11 @@ fun createColumn(
                         .height(itemHeight)
                         .width(100.dp)
                 ) {}
-            } else {
+            }else{
                 val bgColor = if (activeColumns[row] == columnIndex) Color.LightGray else Color.Transparent
                 Box(
-                    modifier = Modifier
-                        .background(bgColor)
-                        .height(itemHeight)
-                        .width(100.dp)
-                )
+                    modifier = Modifier.background(bgColor).height(tileHieghtDp.dp).width(100.dp))
             }
-            Spacer(
-                modifier = Modifier
-                    .height(gap.dp)
-                    .width(100.dp)
-            )
         }
     }
 }
@@ -268,8 +279,9 @@ fun createColumnDivider() {
     }
 }
 
+
 @Composable
-fun TaskRow(taskText: String, modify : Modifier){
+fun TaskRow(taskText: String, modify : Modifier, score: Int){
     Card(
         colors = CardDefaults.cardColors(
             contentColor =  Color.White
@@ -277,6 +289,12 @@ fun TaskRow(taskText: String, modify : Modifier){
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         modifier = modify,
     ){
-        Text(text = taskText, fontSize = 28.sp, modifier = Modifier.padding(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(text = taskText, fontSize = 28.sp, modifier = Modifier.padding(8.dp))
+            Text(text = "Score: " + score.toString(), fontSize = 28.sp, modifier = Modifier.padding(8.dp))
+        }
     }
 }
