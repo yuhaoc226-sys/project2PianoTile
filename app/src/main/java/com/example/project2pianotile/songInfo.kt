@@ -6,5 +6,6 @@ import androidx.compose.runtime.setValue
 
 class songInfo(
     val songName: String,
-    bpm : Float
+    bpm : Float,
+    score : Int
 ){}

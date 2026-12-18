@@ -95,7 +95,6 @@ fun BeginningPage(
     val snackHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var listStyle by rememberSaveable { mutableStateOf(true) }
-    var score by rememberSaveable { mutableIntStateOf(0)}
 
 
     Column(
@@ -130,7 +129,7 @@ fun BeginningPage(
                         .combinedClickable(
                             onClick = { onSongClick(currentSong.songName) }
                         ),
-                    score
+                    score = currentSong.score
                 )
             }
         }
@@ -146,7 +145,8 @@ fun BeginningPage(
 
 
 @Composable
-fun rollingScreen() {
+fun rollingScreen(currentSong: SongInfo) {
+    val songInfo = currentSong
     val context = LocalContext.current
     val bpm = 138f
     val tileHieghtDp = 120f
@@ -217,6 +217,7 @@ fun rollingScreen() {
             createColumn(0, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
                 clickedRows[row] = true
                 score++
+
             }
             createColumnDivider()
             createColumn(1, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
@@ -231,7 +232,7 @@ fun rollingScreen() {
             createColumnDivider()
             createColumn(3, topSpacerHeight, tileHieghtDp, activeColumns, clickedRows) { row ->
                 clickedRows[row] = true
-                score++
+                songInfo.updateScore
             }
         }
     }
